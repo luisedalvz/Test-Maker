@@ -1,0 +1,195 @@
+// Schema do MVP — SQLite + Prisma 7.
+//
+// Decisões:
+// - Status e escopos são `String` validadas por Zod na borda, não enums: SQLite não
+//   aplica a restrição e o Zod é a fonte da verdade (e a IA só interpreta; quem valida
+//   é o motor).
+// - Campos "*Json" guardam JSON serializado em texto (SQLite não tem tipo Json).
+// - Nada de dado sensível além do necessário: foto tem caminho, tamanho, tipo e
+//   consentimento; exclusão real apaga o arquivo e o registro (LGPD).
+// - O motor de regras NÃO usa este banco: ele é puro. O banco guarda pedidos,
+//   projetos já gerados e o histórico de revisão/validação.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Pessoa que usa a plataforma ou revisor do painel.
+model Usuario {
+  id                 String   @id @default(cuid())
+  criadoEm           DateTime @default(now())
+  /// "usuario" | "revisor" | "admin"
+  papel              String   @default("usuario")
+  /// Declaração de maioridade; a forma de verificação depende de revisão jurídica (P-19).
+  declarouMaioridade Boolean  @default(false)
+
+  pedidos  Pedido[]
+  revisoes Revisao[]
+
+  @@map("usuarios")
+}
+
+/// Uma solicitação de móvel, do envio até a aprovação.
+model Pedido {
+  id             String   @id @default(cuid())
+  usuarioId      String
+  criadoEm       DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+  /// "recebido" | "interpretado" | "projeto_gerado" | "em_revisao" | "aprovado" | "rejeitado"
+  status         String   @default("recebido")
+  /// "texto" | "foto" | "desenho"
+  origem         String   @default("texto")
+  descricaoTexto String?
+
+  usuario       Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  imagens       ImagemEnviada[]
+  respostas     RespostaQuestionario?
+  interpretacao InterpretacaoIA?
+  projeto       Projeto?
+
+  @@index([usuarioId])
+  @@index([status])
+  @@map("pedidos")
+}
+
+/// Foto ou desenho enviado. Guarda metadados; o arquivo fica em /uploads (não versionado).
+model ImagemEnviada {
+  id              String    @id @default(cuid())
+  pedidoId        String
+  criadoEm        DateTime  @default(now())
+  nomeOriginal    String
+  /// MIME validado contra lista permitida antes de gravar.
+  mime            String
+  tamanhoBytes    Int
+  /// Caminho relativo dentro de /uploads. Nunca servido publicamente sem checagem.
+  caminhoArquivo  String
+  /// Consentimento explícito para uso da imagem.
+  consentimentoEm DateTime
+  /// Preenchido no pedido de exclusão (LGPD).
+  apagadaEm       DateTime?
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
+  @@map("imagens_enviadas")
+}
+
+/// Respostas do questionário. Dimensões em milímetros inteiros.
+model RespostaQuestionario {
+  id                    String   @id @default(cuid())
+  pedidoId              String   @unique
+  criadoEm              DateTime @default(now())
+  localUso              String
+  oQueVaiSustentar      String
+  /// Peso aproximado informado. NÃO é usado em cálculo: não há limite de carga
+  /// validado (P-01). Aparece como "a confirmar" e vai para revisão humana.
+  pesoAproximadoKg      Float?
+  larguraMm             Int
+  alturaMm              Int
+  profundidadeMm        Int
+  criancasOuPets        Boolean  @default(false)
+  /// JSON serializado com as ferramentas que a pessoa tem.
+  ferramentasDisponiveis String
+  orcamentoBRL          Int?
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@map("respostas_questionario")
+}
+
+/// Resposta da IA, guardada como veio (validada por Zod). A IA não calcula nada.
+model InterpretacaoIA {
+  id                  String   @id @default(cuid())
+  pedidoId            String   @unique
+  criadoEm            DateTime @default(now())
+  /// "simulado" | "openai" | "gemini"
+  provedor            String
+  modelo              String
+  /// JSON bruto da resposta, já validado pelo schema Zod da interpretação.
+  respostaJson        String
+  categoriaSugerida   String
+  /// Modelo paramétrico escolhido (ex.: "estante-baixa"). Null quando fora de escopo.
+  modeloParametricoId String?
+  confianca           Float?
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@map("interpretacoes_ia")
+}
+
+/// Projeto gerado pelo motor determinístico, congelado para revisão e histórico.
+model Projeto {
+  id           String   @id @default(cuid())
+  pedidoId     String   @unique
+  criadoEm     DateTime @default(now())
+  modeloId     String
+  modeloVersao String
+  /// Hash de entradas + limites aplicados. Muda => tutorial avisa sobre correção.
+  hashVersao   String
+  /// JSON das entradas normalizadas que geraram o projeto.
+  entradasJson String
+  /// JSON do projeto completo (peças, plano de corte, ferragens, passos).
+  projetoJson  String
+  /// "gerado" | "em_revisao" | "aprovado" | "rejeitado"
+  status       String   @default("gerado")
+
+  pedido    Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  revisoes  Revisao[]
+  feedbacks FeedbackPasso[]
+
+  @@index([modeloId, modeloVersao])
+  @@index([hashVersao])
+  @@map("projetos")
+}
+
+/// Decisão humana sobre um projeto. Nenhum projeto chega ao usuário sem uma destas.
+model Revisao {
+  id         String   @id @default(cuid())
+  projetoId  String
+  revisorId  String
+  criadoEm   DateTime @default(now())
+  /// "aprovado" | "rejeitado" | "comentado"
+  decisao    String
+  comentario String?
+
+  projeto Projeto @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  revisor Usuario @relation(fields: [revisorId], references: [id], onDelete: Restrict)
+
+  @@index([projetoId])
+  @@map("revisoes")
+}
+
+/// Validação de marceneiro por escopo e versão do modelo. Sem os 4 escopos
+/// validados, a interface e o PDF mantêm "Protótipo: não use para construir".
+model Validacao {
+  id           String    @id @default(cuid())
+  /// "limites" | "ferragens" | "fixacoes" | "passos"
+  escopo       String
+  modeloId     String
+  modeloVersao String
+  validadoPor  String
+  validadoEm   DateTime
+  nota         String?
+
+  @@unique([escopo, modeloId, modeloVersao])
+  @@map("validacoes")
+}
+
+/// "Algo não encaixou" reportado em um passo do tutorial.
+model FeedbackPasso {
+  id        String   @id @default(cuid())
+  projetoId String
+  criadoEm  DateTime @default(now())
+  passoId   String
+  texto     String?
+
+  projeto Projeto @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+
+  @@index([projetoId])
+  @@map("feedbacks_passo")
+}

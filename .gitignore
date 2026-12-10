@@ -39,6 +39,9 @@ yarn-error.log*
 *.db-journal
 prisma/dev.db*
 
+# Prisma Client gerado (recriado por `prisma generate` / postinstall)
+/src/generated
+
 # uploads locais de fotos/desenhos (LGPD: nunca versionar)
 /uploads
 /tmp
@@ -49,3 +52,5 @@ prisma/dev.db*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma

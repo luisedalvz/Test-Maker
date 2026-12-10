@@ -21,8 +21,8 @@ Detalhes completos em [`AGENTS.md`](./AGENTS.md). Dúvidas de marcenaria em aber
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind CSS · SQLite + ORM (**pendente de decisão**) ·
-Zod · Vitest · IA atrás de interface própria com modo simulado.
+Next.js (App Router) + TypeScript + Tailwind CSS · SQLite + **Prisma 7** (adapter
+`better-sqlite3`) · Zod · Vitest · IA atrás de interface própria com modo simulado.
 
 ## Como rodar
 
@@ -38,6 +38,24 @@ npm test           # Vitest (passa mesmo sem testes na Fase 1)
 npm run typecheck  # tsc --noEmit
 npm run lint
 ```
+
+## Banco de dados (SQLite + Prisma 7)
+
+```bash
+cp .env.example .env      # DATABASE_URL="file:./prisma/dev.db"
+npm run db:migrate        # aplica migrations em prisma/migrations
+npm run db:studio         # inspeciona as tabelas
+```
+
+Verificação manual de que o client conecta (pula no `npm test` normal):
+
+```powershell
+$env:DB_SMOKE="1"; npm test -- src/server
+```
+
+O Prisma Client é gerado em `src/generated/prisma` (não versionado; `npm install` regenera).
+Tabelas: `usuarios`, `pedidos`, `imagens_enviadas`, `respostas_questionario`, `interpretacoes_ia`,
+`projetos`, `revisoes`, `validacoes`, `feedbacks_passo`.
 
 ## Estado das fases
 

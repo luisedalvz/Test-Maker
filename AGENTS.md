@@ -59,9 +59,10 @@ aprovação**. Não começar a fase seguinte por conta própria. Não escrever c
 
 ## 4. Stack aprovada
 
-Next.js (App Router) + TypeScript + Tailwind CSS; SQLite + ORM (decisão pendente — pergunta 1);
-Zod para entrada e resposta da IA; Vitest. IA atrás de interface própria com **modo simulado**
-funcionando sem chave. Chaves só em variáveis de ambiente.
+Next.js (App Router) + TypeScript + Tailwind CSS; SQLite + Prisma 7 (driver adapter
+`better-sqlite3`); Zod para entrada e resposta da IA; Vitest. IA atrás de interface própria com
+**modo simulado** funcionando sem chave. Chaves só em variáveis de ambiente.
+O banco **não** é usado pelo motor: ele guarda pedidos, projetos gerados, revisões e validações.
 
 ## 5. Privacidade e segurança
 
