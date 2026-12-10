@@ -1,0 +1,45 @@
+# PENDENCIAS.md
+
+Dúvidas de marcenaria, produto e jurídico que **não podem ser respondidas por suposição**.
+Regra do projeto: se a resposta não está no briefing nem validada por marceneiro, o motor **não
+inventa** — ele registra aqui e trata o caso como "a confirmar" + revisão humana.
+
+**Como fechar um item:** preencher `Resposta`, `Quem respondeu` e `Data`, e atualizar
+`src/core/limits.ts` (valor + validação). Depois rodar os testes do motor.
+
+Legenda de impacto: **B** = bloqueia código, **T** = bloqueia texto/tutorial, **V** = bloqueia
+validação final (selo).
+
+| ID | Tema | Pergunta | Impacto | Status |
+|---|---|---|---|---|
+| P-01 | Carga | Qual o peso máximo por prateleira (kg) para MDF 18 mm nesse modelo? | B (motor) | Aberta |
+| P-02 | Ancoragem | A regra "crianças/pets ⇒ ancoragem obrigatória" vale sempre ou só quando a criança alcança o móvel? | B | Aberta |
+| P-03 | Profundidade | A profundidade informada é da estrutura ou total? O fundo vai aplicado por fora (total 256 mm no caso de teste) ou embutido? | B | Aberta |
+| P-04 | Altura livre | Existe altura livre mínima/máxima entre prateleiras? Hoje não há regra. | B | Aberta |
+| P-05 | Vão horizontal | O limite de 600 mm foi declarado só para livros. Vale para outros usos (decoração, eletrônicos)? Aplicamos a todos por precaução. | B | Aberta |
+| P-06 | Ferragens | Tipo, bitola, comprimento, posição e pré-furação dos parafusos; quantos por união. | B + V | Aberta |
+| P-07 | Fixação na parede | Bucha por tipo de parede (alvenaria, drywall, concreto), quantidade de pontos e posição. | B + V | Aberta |
+| P-08 | Espessura | Espessura real comum do MDF "18 mm" no Brasil; como pedir a medição na loja. | B | Aberta |
+| P-09 | Corte na loja | Tolerância de corte, desconto por peça, custo do corte e quem aplica fita de borda. | B | Aberta |
+| P-10 | Tempo e custo | De onde vêm as tabelas de tempo e de preço (referência, data, região)? | T | Aberta |
+| P-11 | Chapa | Tamanho real da chapa na loja (proposta: 2750 × 1850 mm) e disponibilidade de MDF 6 mm. | B | Aberta |
+| P-12 | Dimensões | Validar as faixas propostas: largura 300–1200, altura 200–1200, profundidade 150–400 mm. | B | Aberta |
+| P-13 | Passos | Validar o passo a passo e a ordem de montagem da estante baixa. | T + V | Aberta |
+| P-14 | Fundo | Fundo pregado, parafusado ou em canaleta? Recuo e quantidade de fixações. | B + V | Aberta |
+| P-15 | Vão grande | Alternativa "montante central" para vão > 600 mm: peças, cortes e passos (não implementado no MVP). | T | Aberta |
+| P-16 | Acabamento | O que recomendar: fita de borda, lixa, pintura? Qual produto e em que ordem, sem inventar química. | T | Aberta |
+| P-17 | Revisão humana | Quem é o revisor, como se autentica e qual o prazo de resposta. | B (Fase 6) | Aberta |
+| P-18 | LGPD | Prazo de retenção das fotos, base legal, exclusão de dados e do arquivo físico. | B (Fase 5/6) | Aberta |
+| P-19 | Idade | Como verificar maioridade (depende de revisão jurídica). | B (Fase 3) | Aberta |
+
+## Notas de origem
+
+- **P-01:** o briefing pede peso aproximado no questionário, mas não define limite. Decisão do
+  gestor (2026-12-10): o motor **não** valida carga; exibe o peso como "a confirmar" e manda para
+  revisão humana. Nenhuma função de cálculo recebe peso.
+- **P-02:** regra acrescentada pelo gestor em 2026-12-10, **não consta no briefing**. Está em
+  `limits.ts` com `origem: "gestor"` e `validado: false`.
+- **P-03:** o caso de teste fixa laterais de 90 × 25 e fundo de 60 × 90, o que indica fundo aplicado
+  na face traseira (por fora). Total = 250 + 6 = **256 mm**. Confirmar antes de fechar o plano de corte.
+- **P-11 / P-12:** valores **propostos pelo desenvolvimento**, marcados `origem: "proposta"` e
+  `validado: false`. Não são regra de marcenaria, são limites de sanidade de entrada.
