@@ -79,4 +79,5 @@ src/app/      interface Next.js
 docs/         planos e documentação
 ```
 
-O briefing original está em `Plataforma de móveis DIY para iniciantes.pdf`.
+Briefing oficial (texto): [`PROMPT.md`](./PROMPT.md). O PDF original está em
+`Plataforma de móveis DIY para iniciantes.pdf`.

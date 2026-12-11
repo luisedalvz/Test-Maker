@@ -10,6 +10,14 @@ Status: **aguardando aprovação**. Fase 1 entrega só a estrutura; nenhum cálc
    plano de corte**.
 3. **Tamanho de chapa e faixas de dimensão não podem ser inventados**: ficam como **proposta**,
    com `validado: false`, em `src/core/limits.ts` e registrados em `PENDENCIAS.md` (P-11, P-12).
+4. **Somente MDF nominal de 18 mm** no MVP. Nominal 15 e 25 mm ficam **bloqueados** até validação
+   de marceneiro (P-21).
+5. **Espessura real medida** (ex.: 17 mm) é aceita na faixa proposta de 16,0 a 19,0 mm e o projeto é
+   recalculado com ela; fora da faixa, recusa com motivo (P-08, P-20).
+6. **Quantidade de parafusos por peça** vem de `limits.ts`
+   (`FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL`), nunca de número solto no código.
+7. **Peso informado não aprova nada**: o resultado é `precisa_revisao` e o peso aparece como
+   "a confirmar" (P-01).
 
 ## Arquivos da Fase 2
 
@@ -38,7 +46,7 @@ profTotal     = profundidadeEstrutura + espessuraFundo
 sobra         = resto da divisão, 1 mm por espaço, de cima para baixo, sempre reportada
 ```
 
-## Lista completa dos 37 testes
+## Lista completa dos 42 testes
 
 ### A. Caso-ouro (60 × 90 × 25 cm, MDF 18 mm)
 1. `gera 2 laterais de 900 × 250 mm`
@@ -72,39 +80,52 @@ sobra         = resto da divisão, 1 mm por espaço, de cima para baixo, sempre 
 20. `registra a regra de crianças e pets como origem gestor e não validada`
 
 ### E. Espessura e profundidade
-21. `recalcula a largura das horizontais ao trocar a espessura real da chapa`
-22. `recalcula a profundidade total ao trocar a espessura do fundo`
-23. `avisa quando a espessura real difere da nominal`
+21. `aceita somente chapa estrutural nominal de 18 mm no MVP`
+22. `bloqueia chapa estrutural nominal de 15 mm e de 25 mm até validação`
+23. `aceita espessura real medida de 17 mm e recalcula as peças com ela`
+24. `recusa espessura real medida fora da faixa proposta (15,9 e 19,1 mm)`
+25. `recalcula a largura das horizontais ao trocar a espessura real da chapa`
+26. `recalcula a profundidade total ao trocar a espessura do fundo`
+27. `avisa quando a espessura real difere da nominal`
+
+> Testes 21–24 usam `ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA` (aceitas `[18]`, bloqueadas `[15, 25]`)
+> e `ESPESSURA_REAL_MEDIDA.faixaMm` (16–19 mm), ambos `validado: false` em `limits.ts`.
 
 ### F. Entradas e faixas propostas
-24. `recusa dimensões fora das faixas propostas de largura, altura e profundidade`
-25. `recusa entrada inválida (zero, negativo, texto) com código de motivo`
-26. `toda recusa traz alternativa ou próximo passo`
+28. `recusa dimensões fora das faixas propostas de largura, altura e profundidade`
+29. `recusa entrada inválida (zero, negativo, texto) com código de motivo`
+30. `toda recusa traz alternativa ou próximo passo`
 
 ### G. Ferragens e parede
-27. `ancoragem traz aviso sobre fiação e encanamento antes de furar`
+31. `ancoragem traz aviso sobre fiação e encanamento antes de furar`
 
-### H. Selo de protótipo
-28. `exibe o selo quando qualquer um dos quatro escopos está pendente`
-29. `remove o selo só com limites, ferragens, fixações e passos validados, com quem e quando`
-30. `validação de versão anterior do modelo não vale para a versão atual`
+### H. Peso informado
+32. `peso informado não entra em nenhum cálculo e devolve status precisa_revisao`
 
-### I. Versão e hash
-31. `hash da versão muda quando uma entrada muda`
-32. `hash da versão muda quando um limite aplicado muda`
-33. `projeto exibe versão legível no formato estante-baixa@1.0.0+hash`
+> Sem limite de carga validado (P-01), o motor nunca aprova por peso: devolve `precisa_revisao`,
+> mantém o peso como "a confirmar" e manda para o painel humano.
 
-### J. Determinismo
-34. `mesma entrada gera saída idêntica`
+### I. Selo de protótipo
+33. `exibe o selo quando qualquer um dos quatro escopos está pendente`
+34. `remove o selo só com limites, ferragens, fixações e passos validados, com quem e quando`
+35. `validação de versão anterior do modelo não vale para a versão atual`
 
-### K. Passos do tutorial
-35. `cada passo tem uma única ação, checagem e link de lição`
-36. `passo de furar parede inclui alerta de fiação e encanamento`
-37. `passo com poeira inclui óculos e máscara PFF2`
+### J. Versão e hash
+36. `hash da versão muda quando uma entrada muda`
+37. `hash da versão muda quando um limite aplicado muda`
+38. `projeto exibe versão legível no formato estante-baixa@1.0.0+hash`
+
+### K. Determinismo
+39. `mesma entrada gera saída idêntica`
+
+### L. Passos do tutorial
+40. `cada passo tem uma única ação, checagem e link de lição`
+41. `passo de furar parede inclui alerta de fiação e encanamento`
+42. `passo com poeira inclui óculos e máscara PFF2`
 
 ## Critério de aceite da Fase 2
 
-- 37 testes verdes, `npm run typecheck` limpo.
+- 42 testes verdes, `npm run typecheck` limpo.
 - `npm run demo` imprime o caso-ouro com os números acima e o selo
   **"Protótipo: não use para construir"**.
 - Nenhum valor de marcenaria fora de `limits.ts`.

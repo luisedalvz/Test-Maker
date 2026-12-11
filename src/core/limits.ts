@@ -17,8 +17,16 @@ export type Limite = {
   readonly id: string;
   readonly titulo: string;
   readonly valorMm: number | null;
-  readonly unidade: "mm" | "kg" | "regra" | "texto";
+  readonly unidade: "mm" | "kg" | "un" | "regra" | "texto";
   readonly comparacao?: "inclusivo" | "exclusivo";
+  /** Quantidade de peças/itens, quando o limite é uma contagem (ex.: parafusos). */
+  readonly quantidade?: number;
+  /** Faixa aceita, quando o limite é um intervalo (min/max inclusivos). */
+  readonly faixaMm?: { readonly min: number; readonly max: number };
+  /** Valores aceitos (lista fechada). */
+  readonly aceitasMm?: readonly number[];
+  /** Valores recusados até validação de marceneiro. */
+  readonly bloqueadasAteValidacaoMm?: readonly number[];
   /**
    * Literal `false` de propósito: enquanto o tipo só aceitar `false`, é impossível
    * "validar" um limite sem criar antes o registro de validação (quem/quando/versão).
@@ -156,6 +164,66 @@ export const FOLGA_CORTE_MM = {
 };
 
 // ---------------------------------------------------------------------------
+// Espessura da chapa — regra do gestor + proposta de faixa real
+// ---------------------------------------------------------------------------
+
+/**
+ * Decisão de 2026-12-10: no MVP só entra MDF estrutural nominal de 18 mm.
+ * 15 mm e 25 mm ficam bloqueados até um marceneiro validar o modelo com eles.
+ */
+export const ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA: Limite = {
+  id: "espessura_nominal_estrutural_aceita",
+  titulo: "Chapa estrutural aceita no MVP: somente MDF nominal de 18 mm",
+  valorMm: 18,
+  unidade: "mm",
+  comparacao: "inclusivo",
+  aceitasMm: [18],
+  bloqueadasAteValidacaoMm: [15, 25],
+  validado: false,
+  origem: "gestor",
+  registradoEm: REGISTRADO_EM,
+  nota: "Nominal diferente de 18 mm (15 e 25 inclusive) é recusado com motivo, não gera projeto. Liberar só após validação por marceneiro (P-21).",
+};
+
+/**
+ * PROPOSTA. A espessura real medida pela pessoa pode diferir da nominal
+ * (MDF 18 normalmente mede menos). Aceitamos uma faixa estreita e recalculamos
+ * todas as peças com o valor medido.
+ */
+export const ESPESSURA_REAL_MEDIDA: Limite = {
+  id: "espessura_real_medida",
+  titulo: "Faixa aceita para a espessura real medida da chapa estrutural",
+  valorMm: null,
+  unidade: "mm",
+  comparacao: "inclusivo",
+  faixaMm: { min: 16, max: 19 },
+  validado: false,
+  origem: "proposta",
+  registradoEm: REGISTRADO_EM,
+  nota: "PROPOSTA do desenvolvimento, sem validação: 16,0 a 19,0 mm (inclusive). Fora da faixa, o motor recusa e pede nova medição. O recálculo usa a espessura medida, nunca a nominal (P-08/P-20).",
+};
+
+// ---------------------------------------------------------------------------
+// Ferragens — quantidade por peça
+// ---------------------------------------------------------------------------
+
+/**
+ * Caso de teste do briefing: 4 horizontais × 4 parafusos = 16 de estrutura.
+ * Tipo, bitola, comprimento e pré-furação continuam pendentes (P-06).
+ */
+export const FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL: Limite = {
+  id: "ferragem_parafusos_por_peca_horizontal",
+  titulo: "Parafusos por peça horizontal (topo, base e prateleiras)",
+  valorMm: null,
+  unidade: "un",
+  quantidade: 4,
+  validado: false,
+  origem: "briefing",
+  registradoEm: REGISTRADO_EM,
+  nota: "Contagem de estrutura apenas: fundo e ancoragem ficam fora. Tipo, bitola e pré-furação pendentes (P-06).",
+};
+
+// ---------------------------------------------------------------------------
 // Faixas de dimensão — PROPOSTA, não validadas
 // ---------------------------------------------------------------------------
 
@@ -170,7 +238,9 @@ export const DIMENSOES_ESTANTE_BAIXA = {
   larguraMm: { min: 300, max: 1200 },
   alturaMm: { min: 200, max: 1200 },
   profundidadeEstruturaMm: { min: 150, max: 400 },
-  espessurasEstruturaisAceitasMm: [15, 18, 25],
+  /** Somente 18 mm no MVP; ver ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA. */
+  espessurasEstruturaisAceitasMm: [18],
+  espessurasEstruturaisBloqueadasMm: [15, 25],
   espessuraEstruturalPadraoMm: 18,
   espessurasFundoAceitasMm: [3, 6],
   espessuraFundoPadraoMm: 6,
@@ -197,4 +267,7 @@ export const ITENS_QUE_BLOQUEIAM_O_SELO = [
   CHAPA_MDF_FUNDO,
   FOLGA_CORTE_MM,
   DIMENSOES_ESTANTE_BAIXA,
+  ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA,
+  ESPESSURA_REAL_MEDIDA,
+  FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL,
 ] as const satisfies ReadonlyArray<{ readonly id: string; readonly validado: false }>;
