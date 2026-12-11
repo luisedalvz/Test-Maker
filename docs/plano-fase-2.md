@@ -1,6 +1,6 @@
 # Plano da Fase 2 — motor da estante baixa + testes
 
-Status: **aguardando aprovação**. Fase 1 entrega só a estrutura; nenhum cálculo existe ainda.
+Status: **implementada, aguardando aprovação**. Fase 1 entrega só a estrutura; nenhum cálculo existia antes desta fase.
 
 ## Condições registradas pelo gestor (obrigatórias)
 
@@ -12,8 +12,8 @@ Status: **aguardando aprovação**. Fase 1 entrega só a estrutura; nenhum cálc
    com `validado: false`, em `src/core/limits.ts` e registrados em `PENDENCIAS.md` (P-11, P-12).
 4. **Somente MDF nominal de 18 mm** no MVP. Nominal 15 e 25 mm ficam **bloqueados** até validação
    de marceneiro (P-21).
-5. **Espessura real medida** (ex.: 17 mm) é aceita na faixa proposta de 16,0 a 19,0 mm e o projeto é
-   recalculado com ela; fora da faixa, recusa com motivo (P-08, P-20).
+5. **Espessura real medida** (ex.: 17 mm) é aceita em **mm inteiros** na faixa proposta de 16 a
+   19 mm e o projeto é recalculado com ela; fora da faixa, recusa com motivo (P-08, P-20, P-22).
 6. **Quantidade de parafusos por peça** vem de `limits.ts`
    (`FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL`), nunca de número solto no código.
 7. **Peso informado não aprova nada**: o resultado é `precisa_revisao` e o peso aparece como
@@ -83,13 +83,14 @@ sobra         = resto da divisão, 1 mm por espaço, de cima para baixo, sempre 
 21. `aceita somente chapa estrutural nominal de 18 mm no MVP`
 22. `bloqueia chapa estrutural nominal de 15 mm e de 25 mm até validação`
 23. `aceita espessura real medida de 17 mm e recalcula as peças com ela`
-24. `recusa espessura real medida fora da faixa proposta (15,9 e 19,1 mm)`
+24. `recusa espessura real medida fora da faixa proposta (15 e 20 mm)`
 25. `recalcula a largura das horizontais ao trocar a espessura real da chapa`
 26. `recalcula a profundidade total ao trocar a espessura do fundo`
 27. `avisa quando a espessura real difere da nominal`
 
 > Testes 21–24 usam `ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA` (aceitas `[18]`, bloqueadas `[15, 25]`)
-> e `ESPESSURA_REAL_MEDIDA.faixaMm` (16–19 mm), ambos `validado: false` em `limits.ts`.
+> e `ESPESSURA_REAL_MEDIDA.faixaMm` (16–19 mm, **mm inteiros**), ambos `validado: false` em
+> `limits.ts`. Decimal (17,5) tem motivo próprio: `espessura_real_decimal` (P-22).
 
 ### F. Entradas e faixas propostas
 28. `recusa dimensões fora das faixas propostas de largura, altura e profundidade`

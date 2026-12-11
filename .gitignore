@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# demo compilada (npm run demo)
+/.demo
+
 # next.js
 /.next/
 /out/

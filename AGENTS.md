@@ -27,6 +27,7 @@ Este arquivo é contrato. Se algo aqui conflitar com um pedido pontual, **pergun
     "Protótipo: não use para construir".** O selo só some quando **limites, ferragens, fixações e
     passos** estiverem validados, com registro de **quem validou e quando**, para a versão atual
     do modelo.
+11. **Não atualizar dependências nem apagar arquivos sem aprovação do gestor.**
 
 ## 2. Arquitetura (não negociável)
 

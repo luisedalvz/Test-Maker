@@ -27,6 +27,8 @@ export type Limite = {
   readonly aceitasMm?: readonly number[];
   /** Valores recusados até validação de marceneiro. */
   readonly bloqueadasAteValidacaoMm?: readonly number[];
+  /** Quando a medida só aceita milímetros inteiros (sem decimais). */
+  readonly apenasInteiros?: boolean;
   /**
    * Literal `false` de propósito: enquanto o tipo só aceitar `false`, é impossível
    * "validar" um limite sem criar antes o registro de validação (quem/quando/versão).
@@ -197,10 +199,11 @@ export const ESPESSURA_REAL_MEDIDA: Limite = {
   unidade: "mm",
   comparacao: "inclusivo",
   faixaMm: { min: 16, max: 19 },
+  apenasInteiros: true,
   validado: false,
   origem: "proposta",
   registradoEm: REGISTRADO_EM,
-  nota: "PROPOSTA do desenvolvimento, sem validação: 16,0 a 19,0 mm (inclusive). Fora da faixa, o motor recusa e pede nova medição. O recálculo usa a espessura medida, nunca a nominal (P-08/P-20).",
+  nota: "PROPOSTA do desenvolvimento, sem validação: 16 a 19 mm, apenas inteiros. Fora da faixa ou com decimal, o motor recusa e pede nova medição. O recálculo usa a espessura medida, nunca a nominal (P-08/P-20/P-22).",
 };
 
 // ---------------------------------------------------------------------------
@@ -221,6 +224,30 @@ export const FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL: Limite = {
   origem: "briefing",
   registradoEm: REGISTRADO_EM,
   nota: "Contagem de estrutura apenas: fundo e ancoragem ficam fora. Tipo, bitola e pré-furação pendentes (P-06).",
+};
+
+// ---------------------------------------------------------------------------
+// Textos e estimativas
+// ---------------------------------------------------------------------------
+
+/** Texto exato do selo exigido pelo briefing. Não mudar sem mudar o briefing. */
+export const TEXTO_SELO_PROTOTIPO = "Protótipo: não use para construir";
+
+/**
+ * PROPOSTA. Estimativas grosseiras só para orientar; não são promessa nem cálculo
+ * de custo real. A origem da tabela de tempo/preço está em aberto (P-10).
+ */
+export const ESTIMATIVAS_ESTANTE_BAIXA = {
+  id: "estimativas_estante_baixa",
+  dificuldade: "fácil",
+  tempoMinMin: 60,
+  tempoMinMax: 120,
+  custoMinBRL: 250,
+  custoMaxBRL: 450,
+  validado: false as const,
+  origem: "proposta" as const,
+  registradoEm: REGISTRADO_EM,
+  nota: "PROPOSTA: faixas amplas, sem pesquisa de preço. Sempre exibir como estimativa (P-10).",
 };
 
 // ---------------------------------------------------------------------------

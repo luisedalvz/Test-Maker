@@ -1,6 +1,6 @@
-# PROMPT.md — briefing oficial do projeto
+# PROMPT.md — briefing consolidado
 
-> Este é o briefing original do MVP, mantido no repositório como documento oficial.
+> Este é o briefing consolidado do MVP, mantido no repositório como documento oficial.
 > **Números de engenharia** (limites, chapa, faixas, ferragens) vivem em
 > `src/core/limits.ts` e são a única fonte da verdade para cálculo. Dúvidas abertas ficam em
 > `PENDENCIAS.md`.
@@ -82,7 +82,7 @@ Dimensões: 60 L × 90 A × 25 P cm, MDF 18 mm.
 - Vitest para os testes
 - IA atrás de uma interface própria, com um **modo simulado** que funciona sem chave de API
 
-Chaves somente em variáveis de ambiente.
+Chaves somente em variáveis de ambiente. Se discordar de alguma escolha, explique antes de mudar.
 
 ## Conteúdo educacional
 
@@ -129,5 +129,5 @@ Decisões do gestor, registradas em `limits.ts` (todas `validado: false`) e em `
 | 2026-12-10 | Vão horizontal acima do limite **bloqueia** e oferece alternativa (reduzir largura; montante central como variante futura) | plano da Fase 2 |
 | 2026-12-10 | Peso informado não valida carga: resultado `precisa_revisao` | P-01 |
 | 2026-12-10 | Somente MDF **nominal 18 mm** no MVP; 15 e 25 mm bloqueados até validação | `ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA` · P-21 |
-| 2026-12-10 | Espessura **real medida** aceita na faixa proposta de 16,0–19,0 mm e recalculada | `ESPESSURA_REAL_MEDIDA` · P-08, P-20 |
+| 2026-12-10 | Espessura **real medida** aceita, em mm inteiros, na faixa proposta de 16 a 19 mm e recalculada | `ESPESSURA_REAL_MEDIDA` · P-08, P-20, P-22 |
 | 2026-12-10 | Quantidade de parafusos por peça horizontal centralizada em `limits.ts` | `FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL` · P-06 |

@@ -19,7 +19,7 @@ validação final (selo).
 | P-05 | Vão horizontal | O limite de 600 mm foi declarado só para livros. Vale para outros usos (decoração, eletrônicos)? Aplicamos a todos por precaução. | B | Aberta |
 | P-06 | Ferragens | Tipo, bitola, comprimento, posição e pré-furação dos parafusos; quantos por união. | B + V | Aberta |
 | P-07 | Fixação na parede | Bucha por tipo de parede (alvenaria, drywall, concreto), quantidade de pontos e posição. | B + V | Aberta |
-| P-08 | Espessura | Validar: no MVP só entra MDF **nominal 18 mm**; 15 e 25 mm estão bloqueados. A espessura **real medida** (ex.: 17 mm) pode ser usada, dentro da faixa proposta 16,0–19,0 mm. Confirmar a espessura real usual no Brasil e como medir na loja. | B | Aberta |
+| P-08 | Espessura | Validar: no MVP só entra MDF **nominal 18 mm**; 15 e 25 mm estão bloqueados. A espessura **real medida** (ex.: 17 mm) pode ser usada, dentro da faixa proposta de 16 a 19 mm inteiros. Confirmar a espessura real usual no Brasil e como medir na loja. | B | Aberta |
 | P-09 | Corte na loja | Tolerância de corte, desconto por peça, custo do corte e quem aplica fita de borda. | B | Aberta |
 | P-10 | Tempo e custo | De onde vêm as tabelas de tempo e de preço (referência, data, região)? | T | Aberta |
 | P-11 | Chapa | Tamanho real da chapa na loja (proposta: 2750 × 1850 mm) e disponibilidade de MDF 6 mm. | B | Aberta |
@@ -31,8 +31,9 @@ validação final (selo).
 | P-17 | Revisão humana | Quem é o revisor, como se autentica e qual o prazo de resposta. | B (Fase 6) | Aberta |
 | P-18 | LGPD | Prazo de retenção das fotos, base legal, exclusão de dados e do arquivo físico. | B (Fase 5/6) | Aberta |
 | P-19 | Idade | Como verificar maioridade (depende de revisão jurídica). | B (Fase 3) | Aberta |
-| P-20 | Faixa de espessura real | Validar a faixa proposta de espessura real medida (16,0–19,0 mm, inclusive) e o que fazer fora dela (hoje: recusar e pedir nova medição). | B | Aberta |
+| P-20 | Faixa de espessura real | Validar a faixa proposta de espessura real medida (**16 a 19 mm inteiros**, inclusive) e o que fazer fora dela (hoje: recusar e pedir nova medição). | B | Aberta |
 | P-21 | Chapas 15/25 mm | Liberar projeto com MDF nominal de 15 mm e de 25 mm (hoje bloqueados, ver `limits.ts`). | B | Aberta |
+| P-22 | Espessura com decimais | Aceitar espessura real com decimal (ex.: 17,5 mm)? Hoje o MVP só aceita **mm inteiros**, porque o cálculo é inteiro e 17,5 viraria 17 ou 18 (perda de precisão). Definir se o motor arredonda, recusa ou passa a calcular em décimos de mm. | B | Aberta |
 
 ## Notas de origem
 
@@ -47,8 +48,10 @@ validação final (selo).
   `validado: false`. Não são regra de marcenaria, são limites de sanidade de entrada.
 - **P-08 / P-20 / P-21:** decisão do gestor em 2026-12-10 — no MVP só MDF **nominal 18 mm**;
   nominal 15 e 25 mm bloqueados até validação. A espessura **real medida** é aceita na faixa
-  proposta de **16,0 a 19,0 mm** e o projeto recalculado com ela. Fora da faixa: recusa.
+  proposta de **16 a 19 mm inteiros** e o projeto recalculado com ela. Fora da faixa: recusa.
   Tudo em `src/core/limits.ts` (`ESPESSURA_NOMINAL_ESTRUTURAL_ACEITA`, `ESPESSURA_REAL_MEDIDA`).
+- **P-22:** espessura com decimal (17,5 mm) é recusada hoje com motivo próprio. O cálculo é em mm
+  inteiros; aceitar decimal exige decidir arredondamento ou mudar a unidade interna.
 - **P-06:** a **quantidade** de parafusos por peça horizontal (4) foi centralizada em
   `limits.ts` (`FERRAGEM_PARAFUSOS_POR_PECA_HORIZONTAL`), ainda não validada. Tipo, bitola,
   comprimento e pré-furação continuam abertos.
